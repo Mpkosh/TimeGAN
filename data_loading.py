@@ -77,7 +77,7 @@ def sine_data_generation (no, seq_len, dim):
   return data
     
 
-def real_data_loading (data_name, seq_len):
+def real_data_loading (data_name, seq_len, df=''):
   """Load and preprocess real-world datasets.
   
   Args:
@@ -87,17 +87,19 @@ def real_data_loading (data_name, seq_len):
   Returns:
     - data: preprocessed data.
   """  
-  assert data_name in ['stock','energy']
+  #assert data_name in ['stock','energy']
   
   if data_name == 'stock':
     ori_data = np.loadtxt('data/stock_data.csv', delimiter = ",",skiprows = 1)
   elif data_name == 'energy':
     ori_data = np.loadtxt('data/energy_data.csv', delimiter = ",",skiprows = 1)
-        
-  # Flip the data to make chronological data
-  ori_data = ori_data[::-1]
+  elif data_name=='epid':
+    ori_data = df
+    
+  # Flip the data to make chronological data -- not for our epid data
+  #ori_data = ori_data[::-1]
   # Normalize the data
-  ori_data = MinMaxScaler(ori_data)
+  #ori_data = MinMaxScaler(ori_data)
     
   # Preprocess the dataset
   temp_data = []    

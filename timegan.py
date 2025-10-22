@@ -177,7 +177,8 @@ def timegan (ori_data, parameters):
   Y_fake = discriminator(H_hat, T)
   Y_real = discriminator(H, T)     
   Y_fake_e = discriminator(E_hat, T)
-    
+  
+  #print(tf.trainable_variables())
   # Variables        
   e_vars = [v for v in tf.trainable_variables() if v.name.startswith('embedder')]
   r_vars = [v for v in tf.trainable_variables() if v.name.startswith('recovery')]
@@ -219,7 +220,10 @@ def timegan (ori_data, parameters):
   D_solver = tf.train.AdamOptimizer().minimize(D_loss, var_list = d_vars)
   G_solver = tf.train.AdamOptimizer().minimize(G_loss, var_list = g_vars + s_vars)      
   GS_solver = tf.train.AdamOptimizer().minimize(G_loss_S, var_list = g_vars + s_vars)   
-        
+  
+  # Add ops to save and restore all the variables.
+  saver = tf.train.Saver()     
+    
   ## TimeGAN training   
   sess = tf.Session()
   sess.run(tf.global_variables_initializer())
@@ -281,7 +285,7 @@ def timegan (ori_data, parameters):
       _, step_d_loss = sess.run([D_solver, D_loss], feed_dict={X: X_mb, T: T_mb, Z: Z_mb})
         
     # Print multiple checkpoints
-    if itt % 1000 == 0:
+    if itt % 100 == 0:
       print('step: '+ str(itt) + '/' + str(iterations) + 
             ', d_loss: ' + str(np.round(step_d_loss,4)) + 
             ', g_loss_u: ' + str(np.round(step_g_loss_u,4)) + 
@@ -293,6 +297,7 @@ def timegan (ori_data, parameters):
   ## Synthetic data generation
   Z_mb = random_generator(no, z_dim, ori_time, max_seq_len)
   generated_data_curr = sess.run(X_hat, feed_dict={Z: Z_mb, X: ori_data, T: ori_time})    
+  save_path = saver.save(sess, "model")
     
   generated_data = list()
     
